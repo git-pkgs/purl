@@ -59,6 +59,7 @@ output stays stable for callers that store it:
 | composer | leading `v`/`V` before a digit dropped from the version |
 | conda | channel given as namespace or `channel/name` moved to the `channel` qualifier |
 | oci | namespace folded into the name (`library/alpine`) |
+| docker | `library` namespace dropped when there is no `repository_url` |
 | swift | registry identities (scope without `.` or `/`) lowercased |
 
 ## Type Configuration
