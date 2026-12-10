@@ -42,6 +42,14 @@ func TestComparisonForm(t *testing.T) {
 		{"pkg:oci/library%2Falpine@3.19", "pkg:oci/library%2Falpine@3.19"},
 		{"pkg:oci/alpine@3.19", "pkg:oci/alpine@3.19"},
 
+		// docker: Docker Hub's implicit library namespace, only without a repository_url.
+		{"pkg:docker/library/python@3.12", "pkg:docker/python@3.12"},
+		{"pkg:docker/python@3.12", "pkg:docker/python@3.12"},
+		{"pkg:docker/library/python@sha256%3A0123?arch=amd64", "pkg:docker/python@sha256:0123?arch=amd64"},
+		{"pkg:docker/library/python@3.12?repository_url=ghcr.io", "pkg:docker/library/python@3.12?repository_url=ghcr.io"},
+		{"pkg:docker/bitnami/python@3.12", "pkg:docker/bitnami/python@3.12"},
+		{"pkg:docker/library/library/python@3.12", "pkg:docker/library/library/python@3.12"},
+
 		// swift: registry identities are case-insensitive, source coordinates are not.
 		{"pkg:swift/Apple/Swift-NIO@2.0.0", "pkg:swift/apple/swift-nio@2.0.0"},
 		{"pkg:swift/github.com/Apple/Swift-NIO@2.0.0", "pkg:swift/github.com/Apple/Swift-NIO@2.0.0"},
@@ -71,6 +79,7 @@ func TestComparisonFormEquivalentSpellings(t *testing.T) {
 		{"pkg:composer/symfony/console@v6.1.7", "pkg:composer/symfony/console@6.1.7"},
 		{"pkg:conda/conda-forge/numpy@1.26.0", "pkg:conda/numpy@1.26.0?channel=conda-forge", "pkg:conda/conda-forge%2Fnumpy@1.26.0"},
 		{"pkg:oci/library/alpine@3.19", "pkg:oci/library%2Falpine@3.19"},
+		{"pkg:docker/python@3.12", "pkg:docker/library/python@3.12"},
 		{"pkg:swift/Apple/Swift-NIO@2.0.0", "pkg:swift/apple/swift-nio@2.0.0"},
 	}
 	for _, group := range groups {
@@ -99,6 +108,7 @@ func TestComparisonFormLeavesParseAlone(t *testing.T) {
 		"pkg:composer/symfony/console@v6.1.7": "pkg:composer/symfony/console@v6.1.7",
 		"pkg:conda/conda-forge/numpy@1.26.0":  "pkg:conda/conda-forge/numpy@1.26.0",
 		"pkg:oci/library/alpine@3.19":         "pkg:oci/library/alpine@3.19",
+		"pkg:docker/library/python@3.12":      "pkg:docker/library/python@3.12",
 		"pkg:swift/Apple/Swift-NIO@2.0.0":     "pkg:swift/Apple/Swift-NIO@2.0.0",
 	}
 	for input, want := range inputs {

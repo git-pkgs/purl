@@ -8,10 +8,11 @@ import (
 )
 
 const (
-	purlTypeConda = "conda"
-	purlTypeNuGet = "nuget"
-	purlTypeOCI   = "oci"
-	purlTypePyPI  = "pypi"
+	purlTypeConda  = "conda"
+	purlTypeDocker = "docker"
+	purlTypeNuGet  = "nuget"
+	purlTypeOCI    = "oci"
+	purlTypePyPI   = "pypi"
 )
 
 var pypiSeparators = regexp.MustCompile(`[-_.]+`)
@@ -25,6 +26,8 @@ var pypiSeparators = regexp.MustCompile(`[-_.]+`)
 //   - conda: a channel given as namespace or as a "channel/name" name moved
 //     into the channel qualifier
 //   - oci: a namespace folded into the name, so library/alpine is one name
+//   - docker: the "library" namespace of Docker Hub's official images
+//     dropped when there is no repository_url
 //   - swift: registry identities (a scope without "." or "/") lowercased
 //
 // Parse and String are left as they are, since callers derive storage keys
@@ -51,6 +54,11 @@ func (p *PURL) ComparisonForm() *PURL {
 		}
 	case purlTypeConda:
 		comparisonConda(&c)
+	case purlTypeDocker:
+		// Docker Hub's implicit namespace; other registries have none.
+		if c.Namespace == "library" && c.Qualifiers.Map()["repository_url"] == "" {
+			c.Namespace = ""
+		}
 	case purlTypeOCI:
 		// The spec gives oci no namespace; a path-style repository is one name.
 		if c.Namespace != "" {
