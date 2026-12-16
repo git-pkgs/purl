@@ -21,3 +21,17 @@ func TestHuggingfaceModelPURLs(t *testing.T) {
 		}
 	}
 }
+
+func TestTrailingSlashNameBuildsNoPURL(t *testing.T) {
+	for _, ecosystem := range []string{"huggingface", "golang", "docker"} {
+		if got := purl.MakePURL(ecosystem, "owner/", "1.0.0"); got != nil {
+			t.Errorf("MakePURL(%q) = %q, want nil", ecosystem, got.String())
+		}
+		if got := purl.MakePURLString(ecosystem, "owner/", "1.0.0"); got != "" {
+			t.Errorf("MakePURLString(%q) = %q, want empty", ecosystem, got)
+		}
+		if got := purl.BuildPURLString(ecosystem, "owner/", "1.0.0", ""); got != "" {
+			t.Errorf("BuildPURLString(%q) = %q, want empty", ecosystem, got)
+		}
+	}
+}

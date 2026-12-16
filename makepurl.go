@@ -218,6 +218,9 @@ func splitNamespace(ecosystem, name string) (namespace, pkgName string, ok bool)
 		if i := strings.LastIndex(name, "/"); i > 0 {
 			namespace = name[:i]
 			pkgName = name[i+1:]
+			if pkgName == "" {
+				return "", "", false
+			}
 		}
 	case ecosystemMaven:
 		if i := strings.IndexByte(name, ':'); i >= 0 {
