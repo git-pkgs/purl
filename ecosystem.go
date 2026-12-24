@@ -17,17 +17,20 @@ const (
 	ecosystemPackagist      = "packagist"
 	ecosystemRubyGems       = "rubygems"
 	ecosystemSwift          = "swift"
+	purlTypeAPK             = "apk"
+	purlTypeDeb             = "deb"
 	purlTypeGem             = "gem"
 	purlTypeGitHubActions   = "githubactions"
 	purlTypeVSCodeExtension = "vscode-extension"
 	purlTypeBSD             = "bsd"
+	purlTypeRPM             = "rpm"
 	purlTypeTerraform       = "terraform"
 )
 
 // purlTypeForEcosystem maps ecosystem names to PURL types.
 // Most ecosystems use their name as the PURL type, but some differ.
 var purlTypeForEcosystem = map[string]string{
-	ecosystemAlpine:        "apk",
+	ecosystemAlpine:        purlTypeAPK,
 	ecosystemArch:          "alpm",
 	ecosystemFreeBSD:       "bsd",
 	ecosystemRubyGems:      purlTypeGem,
@@ -46,6 +49,32 @@ var ecosystemAliases = map[string]string{
 	"conancenter":    "conan",
 	"swifturl":       ecosystemSwift,
 	"github actions": ecosystemGitHubActions,
+}
+
+// osvDistros maps the lowercased OSV names of Linux distributions to the PURL
+// type and namespace of their packages. Alpine has the same name in both and is
+// covered by purlTypeForEcosystem and defaultNamespaces.
+var osvDistros = map[string]struct{ purlType, namespace string }{
+	"debian":          {purlTypeDeb, "debian"},
+	"raspberry pi os": {purlTypeDeb, "raspberry-pi-os"},
+	"ubuntu":          {purlTypeDeb, "ubuntu"},
+
+	"alpaquita":                    {purlTypeAPK, "alpaquita"},
+	"bellsoft hardened containers": {purlTypeAPK, "bellsoft-hardened-containers"},
+	"chainguard":                   {purlTypeAPK, "chainguard"},
+	"cleanstart":                   {purlTypeAPK, "cleanstart"},
+	"minimos":                      {purlTypeAPK, "minimos"},
+	"wolfi":                        {purlTypeAPK, "wolfi"},
+
+	"almalinux":   {purlTypeRPM, "almalinux"},
+	"azure linux": {purlTypeRPM, "azure-linux"},
+	"mageia":      {purlTypeRPM, "mageia"},
+	"openeuler":   {purlTypeRPM, "openeuler"},
+	"opensuse":    {purlTypeRPM, "opensuse"},
+	"photon os":   {purlTypeRPM, "photon-os"},
+	"red hat":     {purlTypeRPM, "redhat"},
+	"rocky linux": {purlTypeRPM, "rocky-linux"},
+	"suse":        {purlTypeRPM, "suse"},
 }
 
 // osvEcosystemNames maps PURL types to OSV ecosystem names.
@@ -88,21 +117,26 @@ var defaultNamespaces = map[string]string{
 }
 
 // NormalizeEcosystem returns the canonical ecosystem name.
-// Handles aliases like "go" -> "golang", "gem" -> "rubygems".
+// Handles aliases like "go" -> "golang", "gem" -> "rubygems", and drops the
+// suffix that OSV allows after a colon, as in "Debian:12" -> "debian".
 func NormalizeEcosystem(ecosystem string) string {
-	lower := strings.ToLower(ecosystem)
-	if canonical, ok := ecosystemAliases[lower]; ok {
+	name, _, _ := strings.Cut(strings.ToLower(ecosystem), ":")
+	if canonical, ok := ecosystemAliases[name]; ok {
 		return canonical
 	}
-	return lower
+	return name
 }
 
 // EcosystemToPURLType converts an ecosystem name to the corresponding PURL type.
-// Returns the input unchanged if no mapping exists.
+// OSV names of Linux distributions map to the type of their packages, as in
+// "Ubuntu:24.04:LTS" -> "deb". Returns the normalized name if no mapping exists.
 func EcosystemToPURLType(ecosystem string) string {
 	normalized := NormalizeEcosystem(ecosystem)
 	if t, ok := purlTypeForEcosystem[normalized]; ok {
 		return t
+	}
+	if distro, ok := osvDistros[normalized]; ok {
+		return distro.purlType
 	}
 	return normalized
 }
@@ -120,11 +154,12 @@ func PURLTypeToEcosystem(purlType string) string {
 }
 
 // EcosystemToOSV converts an ecosystem name to the OSV ecosystem name.
-// OSV uses specific capitalization and naming conventions.
+// OSV uses specific capitalization and naming conventions. A suffix after a
+// colon, such as a repository URL, is kept.
 func EcosystemToOSV(ecosystem string) string {
-	purlType := EcosystemToPURLType(ecosystem)
-	if osv, ok := osvEcosystemNames[purlType]; ok {
-		return osv
+	name, _, _ := strings.Cut(ecosystem, ":")
+	if osv, ok := osvEcosystemNames[EcosystemToPURLType(name)]; ok {
+		return osv + ecosystem[len(name):]
 	}
 	return ecosystem
 }
@@ -161,6 +196,7 @@ func PURLTypeToDepsdev(purlType string) string {
 //   - alpine: pkg -> namespace="alpine", name="pkg"
 //   - arch: pkg -> namespace="arch", name="pkg"
 //   - freebsd: pkg -> namespace="freebsd", name="pkg"
+//   - debian and other OSV distributions: pkg -> namespace="debian", name="pkg"
 //   - swift: host/owner/package -> namespace="host/owner", name="package"
 //     or scope.package -> namespace="scope", name="package"
 func MakePURL(ecosystem, name, version string) *PURL {
@@ -212,6 +248,13 @@ func SupportedEcosystems() []string {
 		if !seen[eco] {
 			seen[eco] = true
 			result = append(result, eco)
+		}
+	}
+
+	for distro := range osvDistros {
+		if !seen[distro] {
+			seen[distro] = true
+			result = append(result, distro)
 		}
 	}
 
