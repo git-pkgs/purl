@@ -2,6 +2,7 @@ package purl
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -55,8 +56,14 @@ func TestOSVDistroNames(t *testing.T) {
 			if got := EcosystemToPURLType(tt.ecosystem); got != p.Type {
 				t.Errorf("EcosystemToPURLType = %q, want %q", got, p.Type)
 			}
-			if got := EcosystemToOSV(tt.ecosystem); got != tt.ecosystem {
-				t.Errorf("EcosystemToOSV = %q, want it unchanged", got)
+			osvName, suffix, hasSuffix := strings.Cut(tt.ecosystem, ":")
+			for _, ecosystem := range []string{osvName, strings.ToLower(osvName), strings.ToUpper(osvName)} {
+				if hasSuffix {
+					ecosystem += ":" + suffix
+				}
+				if got := EcosystemToOSV(ecosystem); got != tt.ecosystem {
+					t.Errorf("EcosystemToOSV(%q) = %q, want %q", ecosystem, got, tt.ecosystem)
+				}
 			}
 			if !IsValidEcosystem(tt.ecosystem) {
 				t.Error("IsValidEcosystem = false")
@@ -76,6 +83,26 @@ func TestOSVDistrosDoNotChangeReverseLookup(t *testing.T) {
 	}
 }
 
+func TestSplitEcosystem(t *testing.T) {
+	for _, tt := range []struct{ ecosystem, name, suffix string }{
+		{"Debian:12", "debian", "12"},
+		{"Ubuntu:24.04:LTS", "ubuntu", "24.04:LTS"},
+		{"Maven:https://repo.example/m2", "maven", "https://repo.example/m2"},
+		{"Go:x", "golang", "x"},
+		{"crates.io", "cargo", ""},
+		{"Debian:", "debian", ""},
+		{"", "", ""},
+	} {
+		name, suffix := SplitEcosystem(tt.ecosystem)
+		if name != tt.name || suffix != tt.suffix {
+			t.Errorf("SplitEcosystem(%q) = %q, %q, want %q, %q", tt.ecosystem, name, suffix, tt.name, tt.suffix)
+		}
+		if got := NormalizeEcosystem(tt.ecosystem); got != tt.name {
+			t.Errorf("NormalizeEcosystem(%q) = %q, want %q", tt.ecosystem, got, tt.name)
+		}
+	}
+}
+
 func TestEcosystemSuffix(t *testing.T) {
 	const repo = "https://repo.example/m2"
 	if got := EcosystemToPURLType("Maven:" + repo); got != "maven" {
@@ -83,6 +110,9 @@ func TestEcosystemSuffix(t *testing.T) {
 	}
 	if got, want := EcosystemToOSV("maven:"+repo), "Maven:"+repo; got != want {
 		t.Errorf("EcosystemToOSV = %q, want %q", got, want)
+	}
+	if got := EcosystemToOSV("notarealecosystem:1"); got != "notarealecosystem:1" {
+		t.Errorf("EcosystemToOSV = %q, want an unknown name unchanged", got)
 	}
 	if got, want := MakePURLString("Maven:"+repo, "org.example:lib", "1.0"), "pkg:maven/org.example/lib@1.0"; got != want {
 		t.Errorf("MakePURLString = %q, want %q", got, want)
