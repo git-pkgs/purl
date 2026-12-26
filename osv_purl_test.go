@@ -43,8 +43,7 @@ func TestPURLToOSV(t *testing.T) {
 	}
 }
 
-// Every distribution that OSV names must be reachable from the PURL that
-// MakePURLString builds for it, so the two tables cannot drift apart.
+// Every osvDistros entry resolves back to its OSV name.
 func TestPURLToOSVCoversEveryDistro(t *testing.T) {
 	for key, distro := range osvDistros {
 		got, ok := PURLToOSV(distro.purlType, distro.namespace)
