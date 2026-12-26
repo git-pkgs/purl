@@ -199,6 +199,8 @@ func splitNamespace(ecosystem, name string) (namespace, pkgName string, ok bool)
 
 	if ns, found := defaultNamespaces[normalized]; found {
 		namespace = ns
+	} else if distro, found := osvDistros[normalized]; found {
+		namespace = distro.namespace
 	}
 
 	switch normalized {
