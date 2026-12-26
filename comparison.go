@@ -20,7 +20,8 @@ var pypiSeparators = regexp.MustCompile(`[-_.]+`)
 // ComparisonForm returns a copy of the PURL in a form where two spellings of
 // the same package compare equal, following each ecosystem's own rules:
 //
-//   - pypi: name lowercased with runs of "-", "_" and "." folded to "-" (PEP 503)
+//   - pypi: name lowercased with runs of "-", "_" and "." folded to "-" (PEP 503);
+//     Parse applies this rule as well
 //   - nuget: name and version lowercased
 //   - composer: a leading "v" or "V" before a digit dropped from the version
 //   - conda: a channel given as namespace or as a "channel/name" name moved
@@ -30,8 +31,8 @@ var pypiSeparators = regexp.MustCompile(`[-_.]+`)
 //     dropped when there is no repository_url
 //   - swift: registry identities (a scope without "." or "/") lowercased
 //
-// Parse and String are left as they are, since callers derive storage keys
-// from them; use this form only to decide whether two PURLs name the same
+// Apart from pypi, Parse and String are left as they are, since callers derive
+// storage keys from them; use this form only to decide whether two PURLs name the same
 // package or version.
 func (p *PURL) ComparisonForm() *PURL {
 	c := packageurl.PackageURL{

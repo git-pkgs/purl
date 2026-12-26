@@ -105,12 +105,11 @@ func preserveGolangCase(p *packageurl.PackageURL, namespace, name string) {
 }
 
 // lowercaseCaseInsensitive lowercases components the spec declares
-// case-insensitive where packageurl-go's Normalize leaves them as given. It
-// also folds runs of "-", "_" and "." in a PyPI name, which Normalize leaves
-// partly as written.
+// case-insensitive where packageurl-go's Normalize leaves them as given.
 func lowercaseCaseInsensitive(p *packageurl.PackageURL) {
 	switch p.Type {
 	case purlTypePyPI:
+		// Normalize converts "_" but keeps "." and runs.
 		p.Name = pypiSeparators.ReplaceAllString(p.Name, "-")
 	case purlTypeVSCodeExtension:
 		p.Namespace = strings.ToLower(p.Namespace)
