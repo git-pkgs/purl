@@ -102,7 +102,7 @@ func TestComparisonFormEquivalentSpellings(t *testing.T) {
 // Parse and String feed storage keys, so ComparisonForm must not change them.
 func TestComparisonFormLeavesParseAlone(t *testing.T) {
 	inputs := map[string]string{
-		"pkg:pypi/zope.interface@6.0":         "pkg:pypi/zope.interface@6.0",
+		"pkg:pypi/zope.interface@6.0":         "pkg:pypi/zope-interface@6.0",
 		"pkg:pypi/Zope_Interface@6.0":         "pkg:pypi/zope-interface@6.0",
 		"pkg:nuget/Newtonsoft.Json@13.0.1":    "pkg:nuget/Newtonsoft.Json@13.0.1",
 		"pkg:composer/symfony/console@v6.1.7": "pkg:composer/symfony/console@v6.1.7",

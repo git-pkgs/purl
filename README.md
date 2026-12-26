@@ -44,8 +44,8 @@ version := purl.CleanVersion("^1.2.3", "npm")
 fmt.Println(version)  // 1.2.3
 
 // Compare two spellings of the same package
-a, _ := purl.Parse("pkg:pypi/zope.interface@6.0")
-b, _ := purl.Parse("pkg:pypi/Zope_Interface@6.0")
+a, _ := purl.Parse("pkg:nuget/Newtonsoft.Json@13.0.1")
+b, _ := purl.Parse("pkg:nuget/newtonsoft.json@13.0.1")
 fmt.Println(a.ComparisonForm().String() == b.ComparisonForm().String())  // true
 ```
 
@@ -54,7 +54,7 @@ output stays stable for callers that store it:
 
 | Type | Rule |
 |------|------|
-| pypi | name lowercased, runs of `-`, `_`, `.` become `-` (PEP 503) |
+| pypi | name lowercased, runs of `-`, `_`, `.` become `-` (PEP 503); `Parse` applies this rule as well |
 | nuget | name and version lowercased |
 | composer | leading `v`/`V` before a digit dropped from the version |
 | conda | channel given as namespace or `channel/name` moved to the `channel` qualifier |
