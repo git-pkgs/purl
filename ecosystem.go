@@ -190,6 +190,30 @@ func PURLTypeToOSV(purlType string) (string, bool) {
 	return osv, ok
 }
 
+// osvDistroNames maps the type and namespace of a distribution package to the
+// name OSV gives that distribution.
+var osvDistroNames = func() map[[2]string]string {
+	names := make(map[[2]string]string, len(osvDistros))
+	for _, d := range osvDistros {
+		names[[2]string{d.purlType, d.namespace}] = d.osvName
+	}
+	return names
+}()
+
+// PURLToOSV converts the type and namespace of a PURL to the OSV ecosystem
+// name and reports whether OSV has one. Packages of a Linux distribution are
+// named by both parts: pkg:deb/debian/curl is Debian and pkg:deb/ubuntu/curl is
+// Ubuntu, while the bare type deb is not an OSV ecosystem. For any other type
+// the namespace is ignored and the result is that of PURLTypeToOSV.
+func PURLToOSV(purlType, namespace string) (string, bool) {
+	switch purlType {
+	case purlTypeDeb, purlTypeRPM, purlTypeAPK:
+		name, ok := osvDistroNames[[2]string{purlType, strings.ToLower(namespace)}]
+		return name, ok
+	}
+	return PURLTypeToOSV(purlType)
+}
+
 // PURLTypeToDepsdev converts a PURL type to the deps.dev system name.
 // Returns empty string if the type is not supported by deps.dev.
 func PURLTypeToDepsdev(purlType string) string {
